@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AimMaster PRO - Elite Sensibility</title>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&family=Rajdhani:wght@500;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --neon-red: #ff0000;
+            --dark-red: #8b0000;
+            --youtube-red: #ff0000;
+            --surface: #0a0a0a;
+            --card-bg: #141414;
+            --glow: rgba(255, 0, 0, 0.2);
+        }
+
+        * { box-sizing: border-box; transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); }
+
+        body {
+            font-family: 'Rajdhani', sans-serif;
+            background-color: var(--surface);
+            color: #ffffff;
+            margin: 0;
+            padding: 10px;
+            background-image: radial-gradient(circle at 10% 20%, rgba(255, 0, 0, 0.05) 0%, transparent 20%);
+        }
+
+        /* TELA DE BLOQUEIO */
+        #payment-overlay {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.98);
+            z-index: 9999;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            text-align: center;
+        }
+
+        .pay-card {
+            background: var(--card-bg);
+            border: 2px solid var(--neon-red);
+            border-radius: 30px;
+            padding: 40px 25px;
+            max-width: 400px;
+            box-shadow: 0 0 40px rgba(255, 0, 0, 0.4);
+        }
+
+        .pay-card h2 { font-family: 'Orbitron', sans-serif; color: var(--neon-red); margin-bottom: 15px; }
+
+        .price-tag { 
+            background: rgba(255, 0, 0, 0.1); 
+            padding: 20px; 
+            border-radius: 20px; 
+            margin: 20px 0;
+        }
+
+        .price { font-size: 3rem; font-weight: 800; color: #fff; font-family: 'Orbitron'; }
+        .price span { font-size: 1rem; color: var(--neon-red); }
+
+        .btn-pay {
+            display: block; width: 100%; padding: 22px; background: #009ee3;
+            color: #fff; text-decoration: none; border-radius: 15px; font-weight: 700;
+            font-family: 'Orbitron'; margin-bottom: 15px; 
+            box-shadow: 0 4px 15px rgba(0, 158, 227, 0.4);
+            font-size: 1rem;
+        }
+
+        .info-text { color: #666; font-size: 0.8rem; line-height: 1.4; }
+
+        /* APP CONTENT */
+        .container { max-width: 450px; margin: 0 auto; padding-bottom: 40px; display: none; }
+
+        .header { text-align: center; padding: 20px 0; }
+        .header h1 {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.8rem;
+            letter-spacing: 3px;
+            background: linear-gradient(90deg, var(--neon-red), #ff4d4d);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .tab-nav {
+            display: flex; gap: 10px; margin-bottom: 20px; background: #000;
+            padding: 5px; border-radius: 15px; border: 1px solid #222;
+        }
+
+        .tab-btn {
+            flex: 1; padding: 12px; border: none; background: transparent;
+            color: #555; font-family: 'Orbitron', sans-serif; font-size: 0.7rem;
+            cursor: pointer; border-radius: 10px; text-transform: uppercase;
+        }
+
+        .tab-btn.active { background: var(--dark-red); color: #fff; }
+
+        .tab-content { display: none; }
+        .tab-content.active { display: block; animation: fadeIn 0.5s ease; }
+
+        .card { background: var(--card-bg); border: 1px solid rgba(255, 0, 0, 0.1); border-radius: 24px; padding: 24px; margin-bottom: 20px; }
+        
+        .btn-generate, .btn-download {
+            width: 100%; padding: 20px; border-radius: 18px; border: none;
+            background: linear-gradient(45deg, var(--dark-red), var(--neon-red));
+            color: #fff; font-family: 'Orbitron'; font-weight: 900; cursor: pointer; text-decoration: none; display: inline-block; text-align: center;
+        }
+
+        .btn-youtube {
+            width: 100%; padding: 15px; border-radius: 15px; background: var(--youtube-red);
+            color: white; text-decoration: none; font-family: 'Orbitron';
+            font-weight: 700; font-size: 0.8rem; display: flex; align-items: center; justify-content: center;
+            gap: 10px; margin-top: 10px; animation: pulse-yt 2s infinite;
+        }
+
+        @keyframes pulse-yt { 0% { transform: scale(1); } 50% { transform: scale(1.02); } 100% { transform: scale(1); } }
+        
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        .results-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 15px; margin-top: 20px; }
+        .res-item { background: #000; padding: 15px; border-radius: 18px; text-align: center; border: 1px solid rgba(255,0,0,0.05); }
+        .res-item span { font-family: 'Orbitron'; font-size: 1.4rem; color: #fff; display: block; }
+        .loading-bar { display: none; text-align: center; padding: 20px; color: var(--neon-red); font-family: 'Orbitron'; font-size: 0.8rem; }
+    </style>
+</head>
+<body>
+
+<div id="payment-overlay">
+    <div class="pay-card">
+        <h2>AimMaster PRO</h2>
+        <p class="info-text">Libere o sistema VIP de sensibilidade neural agora.</p>
+        
+        <div class="price-tag">
+            <div class="price"><span>R$</span>1,99</div>
+        </div>
+
+        <a href="https://mpago.la/1C4zhqf" target="_blank" class="btn-pay">PAGAR E LIBERAR</a>
+        
+        <p class="info-text" style="margin-top: 15px;">Ao finalizar o pagamento, o acesso VIP será liberado automaticamente após o redirecionamento.</p>
+    </div>
+</div>
+
+<div class="container" id="main-app">
+    <header class="header">
+        <h1>AimMaster PRO</h1>
+        <p style="color: #444; font-size: 0.7rem; text-transform: uppercase; letter-spacing: 2px;">Vip Neural System</p>
+    </header>
+
+    <nav class="tab-nav">
+        <button class="tab-btn active" onclick="openTab('gerador')">Gerador IA</button>
+        <button class="tab-btn" onclick="openTab('desempenho')">Desempenho</button>
+    </nav>
+
+    <div id="gerador" class="tab-content active">
+        <div class="card">
+            <div style="background: #000; padding: 15px; border-radius: 14px; text-align: center; border: 1px solid #222;">
+                <span id="dpi-display" style="font-family: 'Orbitron'; font-size: 1.5rem; color: var(--neon-red); display: block; margin-bottom: 10px;">600</span>
+                <input type="range" id="dpi-input" min="350" max="1000" value="600" oninput="document.getElementById('dpi-display').innerText = this.value" style="width:100%;">
+            </div>
+            <button class="btn-generate" style="margin-top:20px" onclick="calcularSensi()">Sincronizar IA</button>
+        </div>
+        <div id="loading" class="loading-bar">ANALISANDO HARDWARE...</div>
+        <div id="results" class="card" style="display:none;">
+            <div class="results-grid">
+                <div class="res-item"><small>Geral</small><span id="res-geral">--</span></div>
+                <div class="res-item"><small>Red Dot</small><span id="res-red">--</span></div>
+                <div class="res-item"><small>Mira 2X</small><span id="res-2x">--</span></div>
+                <div class="res-item"><small>Mira 4X</small><span id="res-4x">--</span></div>
+            </div>
+        </div>
+    </div>
+
+    <div id="desempenho" class="tab-content">
+        <div class="card">
+            <a href="https://www.mediafire.com/file/pvj51wkbcdf9cdy/CONFIGURA%25C3%2587%25C3%2583O_DE_DESENVOLVEDOR.mp4/file" target="_blank" class="btn-download" style="margin-bottom:10px">DEV SETTINGS</a>
+            <a href="https://www.mediafire.com/file/jijvqg6xi2kkolz/CONFIGURA%25C3%2587%25C3%2595ES_DE_TELA.mp4/file" target="_blank" class="btn-download">SCREEN SETTINGS</a>
+        </div>
+    </div>
+
+    <a href="https://youtube.com/@rodrigooctaff?si=Yhnzz0yIoBF_eQpc" target="_blank" class="btn-youtube">🔴 INSCREVA-SE NO CANAL</a>
+</div>
+
+<script>
+    // Detecção automática de pagamento aprovado via URL
+    window.onload = function() {
+        const urlParams = new URLSearchParams(window.location.search);
+        if (urlParams.get('status') === 'approved' || urlParams.get('acesso') === 'vip') {
+            document.getElementById('payment-overlay').style.display = 'none';
+            document.getElementById('main-app').style.display = 'block';
+        }
+    };
+
+    function openTab(tabId) {
+        document.querySelectorAll('.tab-content').forEach(tab => tab.classList.remove('active'));
+        document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+        document.getElementById(tabId).classList.add('active');
+        event.currentTarget.classList.add('active');
+    }
+
+    function calcularSensi() {
+        const loader = document.getElementById('loading');
+        const results = document.getElementById('results');
+        results.style.display = 'none';
+        loader.style.display = 'block';
+        setTimeout(() => {
+            const calc = () => Math.floor(Math.random() * 40 + 155);
+            document.getElementById('res-geral').innerText = calc();
+            document.getElementById('res-red').innerText = calc();
+            document.getElementById('res-2x').innerText = calc();
+            document.getElementById('res-4x').innerText = calc();
+            loader.style.display = 'none';
+            results.style.display = 'block';
+        }, 1500);
+    }
+</script>
+
+</body>
+</html>
